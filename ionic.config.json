@@ -1,0 +1,7 @@
+{
+  "name": "AC URL Scheme",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
