@@ -1,0 +1,71 @@
+import { Injectable } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { ProviderOptions, AuthConnect, AuthResult, Auth0Provider } from '@ionic-enterprise/auth';
+import { SessionService } from './session.service';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+    private authOptions: ProviderOptions;
+    private provider: Auth0Provider;
+
+  constructor(private session: SessionService) {
+    const isNative = Capacitor.isNativePlatform();
+    this.provider = new Auth0Provider();
+    this.authOptions = {
+      audience: '',
+      clientId: 'yLasZNUGkZ19DGEjTmAITBfGXzqbvd00',
+      discoveryUrl: 'https://dev-2uspt-sz.us.auth0.com/.well-known/openid-configuration',
+      logoutUrl: isNative ? 'io.ionic.acdemo://auth-action-complete' : 'http://localhost:8100/auth-action-complete',
+      redirectUri: isNative ? 'io.ionic.acdemo://auth-action-complete' : 'http://localhost:8100/auth-action-complete',
+      scope: 'openid email offline_access',
+    };
+  }
+
+  initialize(): Promise<void> {
+    const isNative = Capacitor.isNativePlatform();
+    return AuthConnect.setup({
+      platform: isNative ? 'capacitor' : 'web',
+      logLevel: 'DEBUG',
+      ios: {
+        webView: 'private',
+      },
+      web: {
+        uiMode: 'popup',
+        authFlow: 'PKCE',
+      },
+    });
+  }
+
+  async isAuthenticated(): Promise<boolean> {
+    const authResult = await this.getAuthResult();
+    return !!authResult && (await AuthConnect.isAccessTokenAvailable(authResult));
+  }
+
+  async login(): Promise<void> {
+    const authResult = await AuthConnect.login(this.provider, this.authOptions);
+    this.saveAuthResult(authResult);
+  }
+
+  async logout(): Promise<void> {
+    const authResult = await this.getAuthResult();
+    if (authResult) {
+      await AuthConnect.logout(this.provider, authResult);
+      this.saveAuthResult(null);
+    }
+  }
+
+  private async getAuthResult(): Promise<AuthResult | null> {
+    return this.session.getSession();
+  }
+
+  private async saveAuthResult(authResult: AuthResult | null): Promise<void> {
+    if (authResult) {
+      await this.session.setSession(authResult);
+    } else {
+      await this.session.clear();
+    }
+  }
+  
+}
