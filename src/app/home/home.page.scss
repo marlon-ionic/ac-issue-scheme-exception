@@ -25,3 +25,11 @@
 #container a {
   text-decoration: none;
 }
+
+section {
+  align-items: center;
+  display: flex;
+  flex-flow: column;
+  height: 100%;
+  justify-content: center;
+}
