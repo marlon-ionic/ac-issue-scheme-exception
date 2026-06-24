@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AC URL Scheme</string>
+    <string name="title_activity_main">AC URL Scheme</string>
+    <string name="package_name">io.ionic.issue.ac.scheme.exception</string>
+    <string name="custom_url_scheme">io.ionic.issue.ac.scheme.exception</string>
+</resources>
