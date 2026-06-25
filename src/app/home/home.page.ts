@@ -19,8 +19,14 @@ export class HomePage implements OnInit {
   }
 
   async login(): Promise<void> {
-    await this.authService.login();
-    await this.checkAuthentication();
+    try {
+      console.log('login: attempting to call');
+      await this.authService.login();
+      await this.checkAuthentication();
+      console.log('login: completed');
+    } catch (e) {
+      console.log('login (error):', e);
+    }
   }
 
   async logout(): Promise<void> {

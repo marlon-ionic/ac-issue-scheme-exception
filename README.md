@@ -24,21 +24,98 @@ This repo is intentionally small and exists only to reproduce the issue.
 
 ## How to reproduce
 
-1. Install dependencies:
+Follow the explicit steps below for each platform to reproduce the issue reliably.
+
+Preliminary (both platforms):
+
+- Install dependencies:
 
 ```bash
 npm install
 ```
+- Start the app and trigger `AuthConnect.login()` so the external login window or webview is open.
 
-1. Build the app and run it on a device or simulator/emulator.
+Android (explicit steps)
 
-2. Trigger `AuthConnect.login()` so the external login window or webview is open.
+1. Ensure the custom scheme intent filter is present in `android/app/src/main/AndroidManifest.xml` on the `MainActivity` (this repo already adds `iondemolauncher`):
 
-3. While the login window is still active, cause the app to open a custom app URL.
-   - This can happen when a push notification is tapped while the app is waiting on login.
-   - It can also happen when another deep link is opened before the original auth callback completes.
+   - Path: `android/app/src/main/AndroidManifest.xml`
 
-4. Observe the error returned by Auth Connect.
+2. Sync native changes and open Android Studio (or build from CLI):
+
+```bash
+npx cap sync android
+npx cap open android
+# or build via CLI
+cd android && ./gradlew assembleDebug
+```
+
+3. Install the debug APK onto a device/emulator (from repo root):
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+4. Start the app and trigger `AuthConnect.login()` so the external login is active.
+
+5. While the login flow is open, trigger the custom URL scheme from the host machine:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "iondemolauncher://"
+```
+
+6. Observe the error returned by Auth Connect in the app logs (Logcat) or UI.
+
+Notes for Android:
+
+- `MainActivity` uses `android:launchMode="singleTask"` in this project so the intent will be delivered to the running activity instance. Check `android/app/src/main/AndroidManifest.xml` if you need a different delivery behavior.
+
+iOS (explicit steps)
+
+1. Ensure the custom URL scheme is registered in `Info.plist` under `CFBundleURLTypes` (this repo already lists `iondemolauncher`):
+
+   - Path: `ios/App/App/Info.plist`
+
+2. Sync native changes and open Xcode:
+
+```bash
+npx cap sync ios
+npx cap open ios
+```
+
+3. Build and run the app on the simulator or a device from Xcode.
+
+4. Start the app and trigger `AuthConnect.login()` so the external login is active.
+
+5. On the simulator, open the custom URL while the login flow is active:
+
+```bash
+xcrun simctl openurl booted "iondemolauncher://"
+```
+
+6. On a physical device you can open the scheme from Safari (enter `iondemolauncher://` in the address bar) or tap a link in Notes/Email.
+
+7. Observe the error returned by Auth Connect in the Xcode console or app UI.
+
+Notes for iOS:
+
+- `ios/App/App/Info.plist` contains the `CFBundleURLTypes` array with the `iondemolauncher` scheme in this repo. If you change the scheme, re-sync with Capacitor using `npx cap sync ios`.
+
+Helpful debugging tips (both platforms)
+
+- Use runtime listeners in your web code (Capacitor) to see incoming URLs:
+
+```js
+import { App } from '@capacitor/app';
+
+App.addListener('appUrlOpen', (data) => {
+  console.log('appUrlOpen', data); // helpful to inspect incoming url and params
+});
+```
+
+- Check native logs: `adb logcat` for Android and Xcode console for iOS.
+
+- Rebuild native projects after changing native files: `npx cap sync android|ios`.
 
 ## Actual behavior
 

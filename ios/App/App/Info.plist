@@ -47,5 +47,17 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+    <string>Use Face ID to authenticate yourself and login</string>
+	<key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>io.ionic.acdemo</string>
+          <string>iondemolauncher</string>
+        </array>
+      </dict>
+    </array>
 </dict>
 </plist>
