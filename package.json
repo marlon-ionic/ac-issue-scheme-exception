@@ -67,5 +67,13 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.9.0"
   },
-  "description": "An Ionic project"
+  "description": "An Ionic project",
+  "allowScripts": {
+    "@parcel/watcher@2.5.6": true,
+    "esbuild@0.28.0": true,
+    "esbuild@0.27.7": true,
+    "fsevents@2.3.3": true,
+    "lmdb@3.4.2": true,
+    "msgpackr-extract@3.0.4": true
+  }
 }
