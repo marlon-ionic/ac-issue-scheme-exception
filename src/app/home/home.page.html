@@ -14,7 +14,19 @@
   </ion-header>
 
   <section>
-      @if (authenticated) {
+      @if (authService.isAuthenticated()) {
+        @if(authService.currentUser()) {
+            <div class="user-info">
+            @if(authService.currentUser()?.picture) {
+              <ion-avatar>
+                <img alt="authService.currentUser()?.name" [src]="authService.currentUser()?.picture" />
+              </ion-avatar>
+            }
+            @if(authService.currentUser()?.name) {
+              <h4>{{ authService.currentUser()?.name }}</h4>
+            }
+            </div>
+          }
         <ion-button color="danger" (click)="logout()" data-testid="logout-button">Logout</ion-button>
       } @else {
         <ion-button color="success" (click)="login()" data-testid="login-button">Login</ion-button>
